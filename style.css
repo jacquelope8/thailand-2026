@@ -53,7 +53,7 @@ nav a:hover { color: var(--gold); }
 .hero-quote figcaption { margin-top: 9px; color: var(--text); font-size: .9rem; }
 .route { font-size: 1.13rem; margin: 20px 0; }
 .route span { padding-inline: 5px; }
-.primary, #sign-in button, .activity-composer button {
+.primary, .activity-composer button {
   color: #251723; background: var(--gold); border: 1px solid var(--gold); border-radius: 10px;
 }
 .primary { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 15px; text-decoration: none; font-weight: 700; }
@@ -250,3 +250,19 @@ footer a { float: right; }
 .day-body .lotus-day-link, .lotus-section .text-link { color: #add7b7; }
 .activity-composer dialog input { background: var(--bg); border-color: #6e577a; }
 .day-comments textarea { background: var(--bg); }
+
+.traveler-actions { display: flex; align-items: flex-start; justify-content: flex-end; gap: .65rem; }
+.traveler-actions > button, .traveler-actions summary { flex: 0 0 auto; white-space: nowrap; }
+.traveler-actions summary {
+  display: block; width: fit-content; color: var(--text); background: #302135;
+  border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem;
+  font-weight: 650; cursor: pointer;
+}
+.traveler-actions summary::-webkit-details-marker { display: none; }
+.traveler-actions summary:hover { filter: brightness(1.13); }
+#feedback-profile[open] { max-width: 24rem; }
+#feedback-profile form { margin-top: .65rem; }
+#feedback-profile #profile-status { font-size: .875rem; color: var(--muted); }
+@media (max-width: 650px) {
+  .traveler-actions { width: 100%; justify-content: space-between; }
+}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://lufenyxxmksqaocmppan.supabase.co wss://lufenyxxmksqaocmppan.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160e1b"><title>Electric Thai Carnival</title><link rel="stylesheet" href="style.css?v=19"></head><body id="page-top" tabindex="-1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://lufenyxxmksqaocmppan.supabase.co wss://lufenyxxmksqaocmppan.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160e1b"><title>Electric Thai Carnival</title><link rel="stylesheet" href="style.css?v=21"></head><body id="page-top" tabindex="-1">
 <header class="top">
   <div class="shell top-inner">
     <a class="brand" href="#home"><span aria-hidden="true">✦</span> Electric Thai Carnival</a>
@@ -25,9 +25,10 @@
   <li><img src="assets/carnival/mascots/tiger.webp" alt="" width="64" height="64"><strong>Shane</strong><span class="thai-name" lang="th">เชน</span><span class="animal-name">Tiger <span lang="th">เสือ</span></span></li>
 </ul>
   <div class="trip-time"><strong id="clock">Thailand local time</strong><p id="countdown"></p><p id="next"></p></div>
-  <button id="jump" type="button">Go to today</button>
-</section>
-<section class="panel" id="feedback-profile"><h2>Trip feedback</h2>
+  <div class="traveler-actions">
+    <details id="feedback-profile">
+      <summary>Trip feedback</summary>
+
 <form id="sign-in">
 <fieldset class="traveler-picker"><legend>Choose your player</legend>
 <div class="profilebar">
@@ -37,7 +38,12 @@
 </div></fieldset>
 <button type="submit">Continue with Google</button></form>
 <button id="sign-out" type="button" hidden>Sign out</button>
-<p id="profile-status" role="status">Sign in to share reactions and comments.</p></section><section id="days"><h2>Daily itinerary</h2><p class="muted">Activity times are local to the destination. Flight times are local to each airport.</p><details class="status-legend"><summary>Status legend</summary><dl>
+<p id="profile-status" role="status">Sign in to share reactions and comments.</p>
+    </details>
+    <button id="jump" type="button">Go to today</button>
+  </div>
+</section>
+<section id="days"><h2>Daily itinerary</h2><p class="muted">Activity times are local to the destination. Flight times are local to each airport.</p><details class="status-legend"><summary>Status legend</summary><dl>
   <dt class="status-reserved">RESERVED</dt><dd>Reservation or confirmed check-in</dd>
   <dt class="status-optional">OPTIONAL</dt><dd>Can skip or change</dd>
   <dt aria-hidden="true">🚗 🚆 ✈️ 🚤</dt><dd>Car, train, flight, or boat</dd>
