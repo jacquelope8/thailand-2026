@@ -194,7 +194,8 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     details.append(summary, list, input, post);
     buttons.append(up, down);
     if (canVote) box.append(buttons);
-    box.append(details, result);
+    if (!canVote) box.append(details);
+    box.append(result);
     slot.append(box);
     let busy = false;
 
@@ -247,6 +248,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
         button.setAttribute('aria-pressed', String(who.some(row => row.traveler === traveler)));
         button.disabled = !enabled;
       }
+      if (canVote) return;
       const visible = comments.filter(row => row.item_id === id && row.body);
       summary.textContent = 'Comments (' + visible.length + ')';
       input.disabled = post.disabled = !enabled;
@@ -383,7 +385,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   renderActivities();
 
   for (const slot of document.querySelectorAll('.feedback-slot')) {
-    mount(slot, canonical(slot.dataset.item, slot.dataset.fallback), slot.dataset.votable === 'true');
+    if (slot.dataset.votable === 'true') mount(slot, canonical(slot.dataset.item, slot.dataset.fallback));
   }
   for (const section of document.querySelectorAll('[data-day-comments]')) {
     mount(section, 'day-comments-' + section.dataset.dayComments, false, true);
