@@ -1,7 +1,7 @@
-const CACHE = 'thailand-v17';
+const CACHE = 'thailand-v18';
 const scope = new URL(self.registration.scope);
 const shell = [
-  './', './index.html', './style.css?v=17', './schedule.js?v=15', './itinerary.js?v=17', './feedback.js?v=17', './assets/supabase-2.95.3.js',
+  './', './index.html', './style.css?v=18', './schedule.js?v=15', './itinerary.js?v=17', './feedback.js?v=17', './assets/supabase-2.95.3.js',
   './assets/carnival/hero.webp', './assets/carnival/white-lotus-poster.webp', './assets/carnival/racha-island.webp',
   ...Array.from({length: 15}, (_, i) => './assets/carnival/dec-' + (i + 8) + '.webp'),
   ...['lion','dragon','tiger'].map(animal => './assets/carnival/mascots/' + animal + '.webp')
@@ -25,7 +25,8 @@ self.addEventListener('activate', event => {
     caches.delete('thailand-v13'),
     caches.delete('thailand-v14'),
     caches.delete('thailand-v15'),
-    caches.delete('thailand-v16')
+    caches.delete('thailand-v16'),
+    caches.delete('thailand-v17')
   ]));
 });
 
