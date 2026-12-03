@@ -201,3 +201,48 @@ footer a { float: right; }
 .feedback .thumb-down { transform: rotate(180deg); }
 .feedback .reaction-like[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #251723; }
 .feedback .reaction-dislike[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #251723; }
+
+.lotus-section .eyebrow,.lotus-section .day-meta{color:#add7b7}
+.lotus-grid .tile{border-color:#45614d;background:linear-gradient(155deg,#22302a,var(--panel) 80%);scroll-margin-top:82px}
+.lotus-section .text-link,.lotus-day-link{color:#add7b7}
+.lotus-day-link{display:block;margin:0 0 16px}
+.status-reserved{color:#9ce3af}
+.status-optional{color:#e4baff}
+.transport-marker{font-size:1.05rem}
+.lotus-inline{margin:5px 0 0;font-size:.875rem}
+.transport-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.transport-grid .tile{padding:12px;overflow-wrap:anywhere}
+.transport-grid .tile h3{font-size:1rem;margin:0 0 7px}
+.transport-grid .tile p,.transport-grid .tile a{font-size:.875rem;line-height:1.45}
+.transport-grid .tile p{margin:0 0 8px}
+#reservations{scroll-margin-top:80px}
+@media(max-width:850px){.transport-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:490px){.transport-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.transport-grid{display:flex;flex-wrap:wrap;justify-content:center}
+.transport-grid .tile{flex:0 0 calc((100% - 40px)/5);min-width:0}
+#transportation{scroll-margin-top:104px}
+.lotus-title{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.lotus-title h2{margin:0}
+.lotus-title figure{flex:0 0 clamp(85px,16vw,142px);margin:0}
+.lotus-title img{width:100%;height:auto;display:block;border-radius:9px}
+
+.guide-group{margin-top:28px}
+.guide-group h3{font-size:1.3rem;margin-bottom:9px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.guide-card{padding:0}
+.guide-card figure{margin:0}
+.guide-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+
+.guide-card>div{padding:12px}
+.guide-card h4{margin:6px 0 7px;font-size:1rem}
+.guide-card p{font-size:.9rem;line-height:1.45;margin:0 0 9px}
+.guide-card .day-meta{color:var(--pink)}
+@media(max-width:850px){.transport-grid .tile{flex-basis:calc((100% - 20px)/3)}}
+@media(max-width:650px){.top-inner{flex-wrap:wrap;gap:7px;padding:10px 0}.top nav{width:100%;gap:8px 13px;flex-wrap:wrap}.section{scroll-margin-top:106px}}
+@media(max-width:490px){.transport-grid .tile{flex-basis:calc((100% - 10px)/2)}.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.guide-card h4 a{text-decoration:underline;text-underline-offset:.18em}
+
+.lotus-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
+.lotus-grid .tile { padding: 1rem; }
+.lotus-grid img { max-width: 100%; }
+.guide-card { overflow: hidden; }

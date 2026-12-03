@@ -68,11 +68,32 @@ const dayLogistics = {
   10: {stay:'Banyan Tree Bangkok, Dec 10–13',transport:'Private airport car to arrange. Use Grab for the evening.'},
   11: {stay:'Banyan Tree Bangkok',transport:'Take Grab to the Grand Palace, then walk to Wat Pho.'}
 };
-const statusLabels = {
-  planned:'PLANNED',
-  optional:'OPTIONAL',
-  transport:'🚗 TRANSPORT'
+const statusLabels = {reserved:'RESERVED', optional:'OPTIONAL'};
+const transportIcons = {
+  plane:['✈️','Flight'],
+  boat:['🚤','Boat'],
+  train:['🚆','Train'],
+  car:['🚗','Car']
 };
+
+function activityHeading(time, title, status) {
+  const heading = make('div',null,'activity-time');
+  heading.append(make('strong',time));
+  const mode = /\b(?:flight|Alaska Airlines|EVA Air|Thai Lion Air|AA4962)\b/i.test(title) ? 'plane'
+    : /\b(?:boat|ferry|speedboat)\b/i.test(title) ? 'boat'
+    : /\b(?:BTS|MRT|train|rail link)\b/i.test(title) ? 'train'
+    : /\b(?:transfer|driver|meet-and-greet)\b/i.test(title) || status?.toLowerCase() === 'transport' ? 'car' : '';
+  if (mode) {
+    const [symbol,label] = transportIcons[mode];
+    const icon = make('span',symbol,'transport-marker');
+    icon.setAttribute('role','img');
+    icon.setAttribute('aria-label',label);
+    heading.append(icon);
+  }
+  const badge = status?.toLowerCase();
+  if (statusLabels[badge]) heading.append(make('span',statusLabels[badge],`activity-status status-${badge}`));
+  return heading;
+}
 const hotels = [
   ['DEC 10–13','Banyan Tree Bangkok','Sathorn · Bangkok', {checkIn:'2:00 PM', checkOut:'Noon', policy:'https://www.banyantree.com/thailand/bangkok/accommodation'}],
   ['DEC 13–17','Dinso Resort & Villas Phuket','Patong · Private-pool villa', {checkIn:'3:00 PM', checkOut:'Noon', policy:'https://www.ihg.com/vignettecollection/hotels/us/en/phuket/hktvt/hoteldetail/directions'}],
@@ -120,8 +141,8 @@ function externalLink(text, url) {
 const reservations = [
   ['DEC 12 · 7:00 PM','Hikiniku to Come','CentralWorld, Bangkok · Queue-ticket check-in for 3'],
   ['DEC 18–20','EDC Thailand VIP','Hotel EDC package · All three festival days','https://thailand.edc.com/'],
-  ['DEC 13 & 21','Phuket flights','Thai Lion Air · Dec 13: DMK to HKT, 4:25–5:50 PM. Dec 21: HKT to DMK, 8:50–10:15 AM.'],
-  ['DEC 22 · 12:45 PM','International departure','EVA Air BR212 · BKK to Taipei, connecting to BR012 to Los Angeles and AA4962 / AS6792 to San Antonio.']
+  ['DEC 13 & 21','✈️ Phuket flights','Thai Lion Air · Dec 13: DMK to HKT, 4:25–5:50 PM. Dec 21: HKT to DMK, 8:50–10:15 AM.'],
+  ['DEC 22 · 12:45 PM','✈️ International departure','EVA Air BR212 · BKK to Taipei, connecting to BR012 to Los Angeles and AA4962 / AS6792 to San Antonio.']
 ];
 const make = (tag, value, className) => {
   const element = document.createElement(tag);
@@ -244,20 +265,7 @@ days.forEach(([region, title, ...items], dayIndex) => {
     const key = previous === undefined ? 'plan-' + day + '-' + index : 'day' + day + '-' + previous;
     const post = document.createElement('div');
     post.className = 'activity-post';
-    if (time || status) {
-      const heading = document.createElement('div');
-      heading.className = 'activity-time';
-      const hour = document.createElement('strong');
-      hour.textContent = time;
-      heading.append(hour);
-      if (status) {
-        const badge = document.createElement('span');
-        badge.className = 'activity-status';
-        badge.textContent = statusLabels[status] || status;
-        heading.append(badge);
-      }
-      post.append(heading);
-    }
+    if (time || status) post.append(activityHeading(time, item, status));
     const doneKey = previous === undefined ? 'done-' + key : 'done' + day + previous;
     const row = activityRow(item, doneKey);
     if (item.startsWith('Alaska Airlines AS494')) {
@@ -267,6 +275,13 @@ days.forEach(([region, title, ...items], dayIndex) => {
     if (day === '08' && item === 'Airport layover, food, and rest') {
       post.append(make('p', 'SEA lounge option: The Club at SEA above Gate S10 is listed as open until midnight. Alaska Lounges in D and N close at 11:00 PM. Entry depends on eligibility and capacity.', 'muted'),
         externalLink('SEA lounge locations and hours', 'https://www.portseattle.org/services-amenities/airport-lounges'));
+    }
+    if (day === '11' && item.startsWith('Wat Pho (')) {
+      const detail = make('p', null, 'lotus-inline');
+      const filmingLink = make('a', 'White Lotus Season 3 filmed a riverside scene at nearby Wat Pho Pier.');
+      filmingLink.href = '#lotus-pier';
+      detail.append(filmingLink);
+      post.append(detail);
     }
     if (note) {
       const detail = document.createElement('p');
@@ -282,6 +297,15 @@ days.forEach(([region, title, ...items], dayIndex) => {
     post.append(slot);
     body.append(post);
   });
+  const filmingStop = {
+    '14': ['White Lotus evening option in Patong', '#lotus-patong'],
+    '17': ['White Lotus stop on the drive to Angsana', '#lotus-kamala']
+  }[day];
+  if (filmingStop) {
+    const filmingLink = make('a', filmingStop[0], 'lotus-day-link');
+    filmingLink.href = filmingStop[1];
+    body.append(filmingLink);
+  }
   const dayComments = make('section', null, 'day-comments');
   dayComments.append(make('h4', 'Day comments'));
   dayComments.dataset.dayComments = day;
@@ -333,3 +357,13 @@ const topObserver = new IntersectionObserver(([entry]) => {
   backToTop.hidden = entry.isIntersecting;
 });
 topObserver.observe(hero);
+
+for (const image of document.querySelectorAll('[data-guide-fallback]')) {
+  const fallback = () => {
+    image.removeEventListener('error', fallback);
+    image.src = image.dataset.guideFallback;
+    image.alt = image.dataset.fallbackAlt || 'Illustrative Thailand trip image';
+  };
+  image.addEventListener('error', fallback);
+  if (image.complete && !image.naturalWidth) fallback();
+}

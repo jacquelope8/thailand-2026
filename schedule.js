@@ -46,6 +46,7 @@ const expandedSchedule = {
       {
         "time": "7:00 PM",
         "text": "Hikiniku to Come, CentralWorld. Queue-ticket check-in for three.",
+        "status": "RESERVED",
         "vote": true
       },
       {
@@ -218,18 +219,18 @@ const expandedSchedule = {
         "vote": false
       },
       {
-        "text": "Potential Klook tours:"
+        "text": "Optional island destinations:"
       },
       {
-        "link": "https://www.klook.com/activity/6743-banana-beach-koh-hey-speedboat-phuket/",
+        "link": "https://www.google.com/maps/search/?api=1&query=Banana%20Beach%20Koh%20Hey%20Coral%20Island%20Phuket",
         "text": "Banana Beach / Coral Island"
       },
       {
-        "link": "https://www.klook.com/en-US/activity/26198-racha-coral-island-trip-speedboat-phuket/",
+        "link": "https://www.google.com/maps/search/?api=1&query=Koh%20Racha%20Yai%20Phuket",
         "text": "Racha and Coral Island"
       },
       {
-        "link": "https://www.klook.com/en-US/activity/248473-phi-phi-islands-one-day-snorkeling-tour-by-speedboat/",
+        "link": "https://www.google.com/maps/search/?api=1&query=Phi%20Phi%20Islands%20Krabi%20Thailand",
         "text": "Phi Phi Islands"
       },
       {
