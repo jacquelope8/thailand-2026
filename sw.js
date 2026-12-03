@@ -1,0 +1,43 @@
+const CACHE = 'thailand-v6';
+const scope = new URL(self.registration.scope);
+const shell = [
+  './', './index.html', './itinerary.js', './feedback.js', './assets/supabase-2.95.3.js',
+  './assets/lion.webp', './assets/dragon.webp', './assets/tiger.webp'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell)));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(Promise.all([
+    self.clients.claim(),
+    caches.delete('thailand-v5')
+  ]));
+});
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET') return;
+
+  const inScope = url.origin === scope.origin && url.pathname.startsWith(scope.pathname);
+  const page = inScope && request.mode === 'navigate';
+  const asset = inScope && shell.some(path => new URL(path, scope).pathname === url.pathname);
+  if (!page && !asset && request.destination !== 'image') return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const key = page ? new URL('./index.html', scope).href : request;
+    try {
+      const response = await fetch(request);
+      // Auth callbacks can contain a one-time code. Cache only the canonical page.
+      if ((response.ok || response.type === 'opaque') && (!page || !url.search)) {
+        await cache.put(key, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch {
+      return (await cache.match(key)) || Response.error();
+    }
+  })());
+});

@@ -1,1 +1,1 @@
-# thailand-2026
+# Thailand 2026

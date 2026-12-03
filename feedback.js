@@ -1,0 +1,267 @@
+(() => {
+  const db = window.supabase?.createClient(
+    'https://lufenyxxmksqaocmppan.supabase.co',
+    'sb_publishable_siCRxxqtMjyl8u5vVSysNg_5IX2KkqA',
+    { auth: { flowType: 'pkce' } }
+  );
+  const home = 'https://jacquelope8.github.io/thailand-2026/';
+  const status = document.querySelector('#profile-status');
+  const form = document.querySelector('#sign-in');
+  const signOut = document.querySelector('#sign-out');
+  const people = {
+    '🦁': ['Dannon', 'lion'],
+    '🐉': ['Jacque', 'dragon'],
+    '🐅': ['Shane', 'tiger']
+  };
+const aliases=[[/Saffron/i,'saffron'],[/Hikiniku/i,'hikiniku'],[/Banyan/i,'banyan'],[/Dinso/i,'dinso'],[/Angsana/i,'angsana'],[/Ammata/i,'ammata'],[/Emerald Buddha|Grand Palace/i,'emerald'],[/Wat Pho|Sleeping Buddha/i,'pho'],[/Wat Arun|Porcelain Tower/i,'arun'],[/Wat Chalong|Golden Pagoda/i,'chalong'],[/Big Buddha|Giant White Buddha/i,'bigbuddha'],[/Elephant Sanctuary/i,'elephants'],[/Pearl farm/i,'pearls']];
+function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
+  const panels = [];
+  let votes = [];
+  let comments = [];
+  let traveler = null;
+  let activeUser = null;
+  let channel;
+  let generation = 0;
+  let request = 0;
+  let ready = false;
+
+  function el(tag, content) {
+    const node = document.createElement(tag);
+    if (content !== undefined) node.textContent = content;
+    return node;
+  }
+
+  function avatar(emoji) {
+    const img = el('img');
+    const [name, animal] = people[emoji];
+    img.src = 'assets/' + animal + '.webp';
+    img.alt = name;
+    img.title = name;
+    img.className = 'feedback-avatar';
+    return img;
+  }
+
+  function render() {
+    for (const update of panels) update();
+  }
+
+  async function readAll(table, order) {
+    const rows = [];
+    for (let offset = 0; ; offset += 500) {
+      let query = db.from(table).select('*');
+      for (const column of order) query = query.order(column);
+      const { data, error } = await query.range(offset, offset + 499);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < 500) return rows;
+    }
+  }
+
+  async function refresh() {
+    if (!traveler || !navigator.onLine) return;
+    const current = generation;
+    const revision = ++request;
+    try {
+      const [freshVotes, freshComments] = await Promise.all([
+        readAll('trip_votes', ['item_id', 'traveler']),
+        readAll('trip_comments', ['created_at', 'id'])
+      ]);
+      if (generation !== current || revision !== request) return;
+      votes = freshVotes;
+      comments = freshComments;
+      ready = true;
+      status.textContent = 'Signed in as ' + people[traveler][0] + '.';
+    } catch {
+      if (generation !== current || revision !== request) return;
+      ready = false;
+      status.textContent = 'Shared feedback could not sync. Retrying when connected.';
+    }
+    render();
+  }
+
+  async function connect(session) {
+    const user = session?.user.id || null;
+    if (user && user === activeUser) return;
+    const current = ++generation;
+    activeUser = user;
+    if (channel) {
+      void db.removeChannel(channel);
+      channel = null;
+    }
+    votes = [];
+    comments = [];
+    traveler = null;
+    ready = false;
+    form.hidden = Boolean(user);
+    signOut.hidden = !user;
+    document.querySelectorAll('.feedback textarea').forEach(input => { input.value = ''; });
+    render();
+    if (!user) return;
+    status.textContent = 'Checking traveler access…';
+    const { data, error } = await db.rpc('trip_emoji');
+    if (generation !== current) return;
+    if (error || !Object.hasOwn(people, data)) {
+      activeUser = null;
+      status.textContent = error
+        ? 'Could not check access. Reconnect or reload to try again.'
+        : 'This account does not have traveler access.';
+      return;
+    }
+    traveler = data;
+    channel = db.channel('thailand-trip-feedback-' + current)
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'trip_votes'}, refresh)
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'trip_comments'}, refresh)
+      .subscribe(state => { if (state === 'SUBSCRIBED') void refresh(); });
+    await refresh();
+  }
+
+  function mount(slot, id) {
+    const box = el('div');
+    box.className = 'feedback';
+    const buttons = el('div');
+    buttons.className = 'votes';
+    const up = el('button');
+    const down = el('button');
+    up.setAttribute('aria-label', 'Thumbs up');
+    down.setAttribute('aria-label', 'Thumbs down');
+    const details = el('details');
+    const summary = el('summary');
+    const list = el('div');
+    const input = el('textarea');
+    input.placeholder = 'Leave a comment…';
+    input.maxLength = 1000;
+    input.setAttribute('aria-label', 'Comment');
+    const post = el('button', 'Post comment');
+    const result = el('small');
+    result.setAttribute('role', 'status');
+    details.append(summary, list, input, post);
+    buttons.append(up, down);
+    box.append(buttons, details, result);
+    slot.append(box);
+    let busy = false;
+
+    async function write(operation, done) {
+      if (!traveler || !ready || busy || !navigator.onLine) return;
+      const current = generation;
+      busy = true;
+      result.textContent = 'Saving…';
+      update();
+      try {
+        const { error } = await operation;
+        if (error) throw error;
+        if (generation === current) {
+          if (done) done();
+          result.textContent = 'Saved.';
+          await refresh();
+        }
+      } catch {
+        if (generation === current) result.textContent = 'Could not save. Try again.';
+      } finally {
+        busy = false;
+        update();
+      }
+    }
+
+    function react(value) {
+      const mine = votes.find(row => row.item_id === id && row.traveler === traveler);
+      void write(db.from('trip_votes').upsert({
+        item_id: id, traveler, vote: mine?.vote === value ? 0 : value
+      }));
+    }
+    up.onclick = () => react(1);
+    down.onclick = () => react(-1);
+    post.onclick = () => {
+      const body = input.value.trim();
+      if (!body) return;
+      void write(db.from('trip_comments').insert({item_id: id, traveler, body}),
+        () => { input.value = ''; });
+    };
+
+    function update() {
+      const enabled = Boolean(traveler && ready && !busy && navigator.onLine);
+      for (const [button, value, icon] of [[up, 1, '👍'], [down, -1, '👎']]) {
+        const who = votes.filter(row => row.item_id === id && row.vote === value);
+        button.textContent = icon + ' ' + who.length;
+        button.append(...who.filter(row => Object.hasOwn(people, row.traveler))
+          .map(row => avatar(row.traveler)));
+        button.setAttribute('aria-pressed', String(who.some(row => row.traveler === traveler)));
+        button.disabled = !enabled;
+      }
+      const visible = comments.filter(row => row.item_id === id && row.body);
+      summary.textContent = 'Comments (' + visible.length + ')';
+      input.disabled = post.disabled = !enabled;
+      list.replaceChildren();
+      for (const comment of visible) {
+        const line = el('p');
+        line.className = 'comment';
+        if (Object.hasOwn(people, comment.traveler)) line.append(avatar(comment.traveler), ' ');
+        line.append(comment.body);
+        if (comment.traveler === traveler) {
+          const remove = el('button', 'Delete');
+          remove.disabled = !enabled;
+          remove.onclick = () => void write(db.from('trip_comments')
+            .update({body: ''}).eq('id', comment.id));
+          line.append(' ', remove);
+        }
+        list.append(line);
+      }
+    }
+    panels.push(update);
+    update();
+  }
+
+  for (const slot of document.querySelectorAll('.feedback-slot')) {
+    mount(slot, canonical(slot.dataset.item, slot.dataset.fallback));
+  }
+  for (const card of document.querySelectorAll('#hotels article,#guide article,#restaurants article')) {
+    const title = card.querySelector('h3').textContent;
+    mount(card, canonical(title, title));
+  }
+
+  if (!db) {
+    form.hidden = true;
+    status.textContent = 'Shared feedback is temporarily unavailable.';
+    return;
+  }
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status.textContent = 'Requesting a sign-in link…';
+    try {
+      const { error } = await db.auth.signInWithOtp({
+        email: document.querySelector('#traveler-email').value.trim().toLowerCase(),
+        options: { emailRedirectTo: home }
+      });
+      status.textContent = error
+        ? 'A link could not be sent. Check your traveler email and try again shortly.'
+        : 'Check your email and open the sign-in link in this browser.';
+    } catch {
+      status.textContent = 'Could not reach the sign-in service. Check your connection.';
+    } finally {
+      button.disabled = false;
+    }
+  };
+  signOut.onclick = async () => {
+    const { error } = await db.auth.signOut({scope: 'local'});
+    status.textContent = error ? 'Could not sign out. Please retry.' : 'Signed out.';
+  };
+  db.auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => void connect(session), 0);
+  });
+  if (new URL(location.href).searchParams.has('error_code') || location.hash.includes('error_code=')) {
+    status.textContent = 'This sign-in link could not be used. Request a new link.';
+    history.replaceState(null, '', location.pathname);
+  }
+  window.addEventListener('online', () => {
+    render();
+    if (traveler) void refresh();
+    else void db.auth.getSession().then(({data}) => connect(data.session));
+  });
+  window.addEventListener('offline', () => {
+    status.textContent = 'Offline. Shared feedback will refresh when you reconnect.';
+    render();
+  });
+  setInterval(() => { if (!document.hidden) void refresh(); }, 30000);
+})();
