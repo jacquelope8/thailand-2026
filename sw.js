@@ -1,7 +1,7 @@
-const CACHE = 'thailand-v8';
+const CACHE = 'thailand-v9';
 const scope = new URL(self.registration.scope);
 const shell = [
-  './', './index.html', './style.css', './itinerary.js', './feedback.js', './assets/supabase-2.95.3.js',
+  './', './index.html', './style.css?v=8', './itinerary.js?v=8', './feedback.js?v=8', './assets/supabase-2.95.3.js',
   './assets/lion.webp', './assets/dragon.webp', './assets/tiger.webp'
 ];
 
@@ -14,7 +14,8 @@ self.addEventListener('activate', event => {
     self.clients.claim(),
     caches.delete('thailand-v5'),
     caches.delete('thailand-v6'),
-    caches.delete('thailand-v7')
+    caches.delete('thailand-v7'),
+    caches.delete('thailand-v8')
   ]));
 });
 
@@ -30,9 +31,9 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const key = page ? new URL('./index.html', './style.css', scope).href : request;
+    const key = page ? new URL('./index.html', './style.css?v=8', scope).href : request;
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, page ? {cache: 'no-cache'} : undefined);
       // Auth callbacks can contain a one-time code. Cache only the canonical page.
       if ((response.ok || response.type === 'opaque') && (!page || !url.search)) {
         await cache.put(key, response.clone()).catch(() => {});
