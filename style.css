@@ -204,7 +204,7 @@ footer a { float: right; }
 .lotus-grid .tile{border-color:#45614d;background:linear-gradient(155deg,#22302a,var(--panel) 80%);scroll-margin-top:82px}
 .lotus-section .text-link,.lotus-day-link{color:#add7b7}
 .lotus-day-link{display:block;margin:0 0 16px}
-.status-reserved{color:#9ce3af}
+.status-reserved{color:#b9e6c3}
 .status-optional{color:#e4baff}
 .transport-marker{font-size:1.05rem}
 .lotus-inline{margin:5px 0 0;font-size:.875rem}
