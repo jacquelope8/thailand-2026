@@ -53,7 +53,6 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   }
 
   function render() {
-    document.body.classList.toggle('traveler-signed-in', Boolean(traveler));
     refreshPlans.disabled = !traveler || !navigator.onLine;
     syncStatus.textContent = !traveler ? 'Sign in to sync activities and votes.'
       : !navigator.onLine ? 'Reconnect to sync activities and votes.'
@@ -195,8 +194,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     details.append(summary, list, input, post);
     buttons.append(up, down);
     if (canVote) box.append(buttons);
-    if (isDay || slot.closest('#hotels')) box.append(details);
-    box.append(result);
+    box.append(details, result);
     slot.append(box);
     let busy = false;
 
@@ -385,7 +383,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   renderActivities();
 
   for (const slot of document.querySelectorAll('.feedback-slot')) {
-    if (slot.dataset.votable === 'true') mount(slot, canonical(slot.dataset.item, slot.dataset.fallback));
+    mount(slot, canonical(slot.dataset.item, slot.dataset.fallback), slot.dataset.votable === 'true');
   }
   for (const section of document.querySelectorAll('[data-day-comments]')) {
     mount(section, 'day-comments-' + section.dataset.dayComments, false, true);

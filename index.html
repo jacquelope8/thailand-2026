@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://lufenyxxmksqaocmppan.supabase.co wss://lufenyxxmksqaocmppan.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160e1b"><title>Electric Thai Carnival</title><link rel="stylesheet" href="style.css?v=20"></head><body id="page-top" tabindex="-1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://lufenyxxmksqaocmppan.supabase.co wss://lufenyxxmksqaocmppan.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160e1b"><title>Electric Thai Carnival</title><link rel="stylesheet" href="style.css?v=19"></head><body id="page-top" tabindex="-1">
 <header class="top">
   <div class="shell top-inner">
     <a class="brand" href="#home"><span aria-hidden="true">✦</span> Electric Thai Carnival</a>
     <nav aria-label="Trip navigation">
-      <a href="#days">Itinerary</a><a href="#postcards">Postcards</a><a href="#stays">Stays</a><a href="#bookings">Bookings</a><a href="#white-lotus">White Lotus</a><a href="#transportation">Transportation</a><a href="#trip-guide">Trip Guide</a><a href="#memories">Journal</a>
+      <a href="#days">Itinerary</a><a href="#stays">Stays</a><a href="#bookings">Bookings</a><a href="#white-lotus">White Lotus</a><a href="#transportation">Transportation</a><a href="#trip-guide">Trip Guide</a><a href="#memories">Journal</a>
     </nav>
   </div>
 </header>
@@ -26,7 +26,8 @@
 </ul>
   <div class="trip-time"><strong id="clock">Thailand local time</strong><p id="countdown"></p><p id="next"></p></div>
   <button id="jump" type="button">Go to today</button>
-<details id="feedback-profile" class="traveler-access"><summary>Traveler sign-in</summary>
+</section>
+<section class="panel" id="feedback-profile"><h2>Trip feedback</h2>
 <form id="sign-in">
 <fieldset class="traveler-picker"><legend>Choose your player</legend>
 <div class="profilebar">
@@ -36,33 +37,11 @@
 </div></fieldset>
 <button type="submit">Continue with Google</button></form>
 <button id="sign-out" type="button" hidden>Sign out</button>
-<p id="profile-status" role="status">Sign in to share reactions and day comments.</p><div class="trip-sync"><button type="button" id="refresh-trip" disabled>Refresh shared plans</button><span id="sync-status" class="muted" role="status">Sign in to sync activities and votes.</span></div></details></section><section id="route" class="panel trip-route">
-  <h2>Our Thailand route</h2>
-  <div class="route-grid">
-    <img src="assets/carnival/thailand-route.webp" alt="Thailand outline with the route between Bangkok and Phuket" width="560" height="680">
-    <ol class="route-stops">
-      <li><a href="#day10"><strong>Bangkok</strong><span>Dec 10–13</span></a></li>
-      <li><a href="#day13"><strong>Phuket · Patong</strong><span>Dec 13–17</span></a></li>
-      <li><a href="#day17"><strong>Phuket · Bang Tao</strong><span>Dec 17–21 <small>EDC Dec 18–20</small></span></a></li>
-      <li><a href="#day21"><strong>Back to Bangkok</strong><span>Dec 21–22</span></a></li>
-    </ol>
-  </div>
-</section>
-<section id="postcards" class="panel">
-  <h2>Postcards from Thailand</h2>
-  <p id="postcard-status" class="muted" role="status">Loading postcards…</p>
-  <div id="postcard-display"></div>
-  <div id="postcard-controls" class="postcard-controls" hidden>
-    <button id="postcard-prev" type="button">Previous</button>
-    <button id="postcard-play" type="button">Play slideshow</button>
-    <button id="postcard-next" type="button">Next</button>
-  </div>
-</section>
-<section id="days"><h2>Daily itinerary</h2><p class="muted">Activity times are local to the destination. Flight times are local to each airport.</p><details class="status-legend"><summary>Status legend</summary><dl>
+<p id="profile-status" role="status">Sign in to share reactions and comments.</p></section><section id="days"><h2>Daily itinerary</h2><p class="muted">Activity times are local to the destination. Flight times are local to each airport.</p><details class="status-legend"><summary>Status legend</summary><dl>
   <dt class="status-reserved">RESERVED</dt><dd>Reservation or confirmed check-in</dd>
   <dt class="status-optional">OPTIONAL</dt><dd>Can skip or change</dd>
   <dt aria-hidden="true">🚗 🚆 ✈️ 🚤</dt><dd>Car, train, flight, or boat</dd>
-</dl></details><div id="dates" class="dates" role="navigation" aria-label="Jump to an itinerary date"></div><div id="schedule" aria-live="polite"></div></section><section id="white-lotus" class="section lotus-section"><p class="eyebrow">FILMING LOCATIONS</p><div class="lotus-title"><h2>The White Lotus in Thailand</h2><figure><img src="assets/carnival/white-lotus-poster.webp" alt="The White Lotus Season 3 poster" width="270" height="400" loading="lazy"></figure></div><p class="muted">Four optional Season 3 stops near places we’re already going. The main resort was filmed at Four Seasons Koh Samui.</p>
+</dl></details><div class="trip-sync"><button type="button" id="refresh-trip" disabled>Refresh shared plans</button><span id="sync-status" class="muted" role="status">Sign in to sync activities and votes.</span></div><div id="dates" class="dates" role="navigation" aria-label="Jump to an itinerary date"></div><div id="schedule" aria-live="polite"></div></section><section id="white-lotus" class="section lotus-section"><p class="eyebrow">FILMING LOCATIONS</p><div class="lotus-title"><h2>The White Lotus in Thailand</h2><figure><img src="assets/carnival/white-lotus-poster.webp" alt="The White Lotus Season 3 poster" width="270" height="400" loading="lazy"></figure></div><p class="muted">Four optional Season 3 stops near places we’re already going. The main resort was filmed at Four Seasons Koh Samui.</p>
 <div class="grid lotus-grid">
   <article class="tile" id="lotus-pier"><p class="day-meta">DEC 11 · BANGKOK</p><h3>Wat Pho Pier</h3><p>HBO filmed a riverside pier scene here. Look for the spot during our Wat Pho and Wat Arun temple day.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Wat+Pho+Pier+Bangkok" target="_blank" rel="noopener">Open map</a></article>
   <article class="tile"><p class="day-meta">BANGKOK · OPTIONAL NIGHTCAP</p><h3>The Bamboo Bar</h3><p>Season 3 used this jazz bar at Mandarin Oriental Bangkok. Consider it if we want a riverside nightcap during the Bangkok stay.</p><a href="https://www.mandarinoriental.com/en/bangkok/chao-phraya-river/dine/the-bamboo-bar" target="_blank" rel="noopener">Visit the bar’s website</a></article>
@@ -117,4 +96,4 @@
 </div></section></section>
 
 <section id="memories" class="panel"><h2>Travel journal</h2><p>Private to this browser. Not synced across travelers.</p><select id="journalDay"></select><textarea id="note" placeholder="Today's memories…"></textarea><p><input type="file" id="photo" accept="image/*"></p><img id="preview" alt="Saved memory photo" hidden><p id="saved"></p></section></div></main><footer><div class="shell">Electric Thai Carnival · December 2026 <a href="#page-top">Back to top</a></div></footer>
-<a class="back-to-top" id="back-to-top" href="#page-top" hidden><span aria-hidden="true">↑</span> Back to top</a><script defer src="schedule.js?v=15"></script><script defer src="itinerary.js?v=20"></script><script defer src="assets/supabase-2.95.3.js"></script><script defer src="postcards.js?v=20"></script><script defer src="feedback.js?v=20"></script></body></html>
+<a class="back-to-top" id="back-to-top" href="#page-top" hidden><span aria-hidden="true">↑</span> Back to top</a><script defer src="schedule.js?v=15"></script><script defer src="itinerary.js?v=17"></script><script defer src="assets/supabase-2.95.3.js"></script><script defer src="feedback.js?v=17"></script></body></html>
