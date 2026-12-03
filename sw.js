@@ -1,4 +1,4 @@
-const CACHE = 'thailand-v9';
+const CACHE = 'thailand-v10';
 const scope = new URL(self.registration.scope);
 const shell = [
   './', './index.html', './style.css?v=8', './itinerary.js?v=8', './feedback.js?v=8', './assets/supabase-2.95.3.js',
@@ -15,7 +15,8 @@ self.addEventListener('activate', event => {
     caches.delete('thailand-v5'),
     caches.delete('thailand-v6'),
     caches.delete('thailand-v7'),
-    caches.delete('thailand-v8')
+    caches.delete('thailand-v8'),
+    caches.delete('thailand-v9')
   ]));
 });
 
@@ -31,7 +32,7 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const key = page ? new URL('./index.html', './style.css?v=8', scope).href : request;
+    const key = page ? new URL('./index.html', scope).href : request;
     try {
       const response = await fetch(request, page ? {cache: 'no-cache'} : undefined);
       // Auth callbacks can contain a one-time code. Cache only the canonical page.
