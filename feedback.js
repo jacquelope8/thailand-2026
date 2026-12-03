@@ -388,9 +388,9 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   for (const section of document.querySelectorAll('[data-day-comments]')) {
     mount(section, 'day-comments-' + section.dataset.dayComments, false, true);
   }
-  for (const card of document.querySelectorAll('#hotels article,#guide article,#restaurants article')) {
+  for (const card of document.querySelectorAll('#hotels article')) {
     const title = card.querySelector('h3').textContent;
-    mount(card, canonical(title, title), !card.closest('#hotels'));
+    mount(card, canonical(title, title), false);
   }
 
   if (!db) {
