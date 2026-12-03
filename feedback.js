@@ -299,7 +299,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     message.setAttribute('role', 'status');
     const composer = {form, input, add, hint, message, busy: false};
     form.append(input, add, hint, message);
-    card.append(form);
+    card.querySelector('.day-body').append(form);
     composers.set(day, composer);
     form.onsubmit = async event => {
       event.preventDefault();
