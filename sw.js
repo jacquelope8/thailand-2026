@@ -1,4 +1,4 @@
-const CACHE = 'thailand-v6';
+const CACHE = 'thailand-v7';
 const scope = new URL(self.registration.scope);
 const shell = [
   './', './index.html', './itinerary.js', './feedback.js', './assets/supabase-2.95.3.js',
@@ -12,7 +12,8 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(Promise.all([
     self.clients.claim(),
-    caches.delete('thailand-v5')
+    caches.delete('thailand-v5'),
+    caches.delete('thailand-v6')
   ]));
 });
 

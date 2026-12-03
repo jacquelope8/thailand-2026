@@ -1,4 +1,7 @@
 (() => {
+  const callback = new URL(location.href);
+  const attemptedCallback = callback.searchParams.has('code')
+    || callback.searchParams.has('error_code') || callback.hash.includes('error_code=');
   const db = window.supabase?.createClient(
     'https://lufenyxxmksqaocmppan.supabase.co',
     'sb_publishable_siCRxxqtMjyl8u5vVSysNg_5IX2KkqA',
@@ -15,6 +18,9 @@
   };
 const aliases=[[/Saffron/i,'saffron'],[/Hikiniku/i,'hikiniku'],[/Banyan/i,'banyan'],[/Dinso/i,'dinso'],[/Angsana/i,'angsana'],[/Ammata/i,'ammata'],[/Emerald Buddha|Grand Palace/i,'emerald'],[/Wat Pho|Sleeping Buddha/i,'pho'],[/Wat Arun|Porcelain Tower/i,'arun'],[/Wat Chalong|Golden Pagoda/i,'chalong'],[/Big Buddha|Giant White Buddha/i,'bigbuddha'],[/Elephant Sanctuary/i,'elephants'],[/Pearl farm/i,'pearls']];
 function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
+  const preferenceKey = 'thailand-preferred-traveler';
+  let preferred = localStorage.getItem(preferenceKey);
+  for (const option of form.elements.player) option.checked = option.value === preferred;
   const panels = [];
   let votes = [];
   let comments = [];
@@ -70,7 +76,10 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
       votes = freshVotes;
       comments = freshComments;
       ready = true;
-      status.textContent = 'Signed in as ' + people[traveler][0] + '.';
+      const name = people[traveler][0];
+      status.textContent = preferred && preferred !== traveler && Object.hasOwn(people, preferred)
+        ? 'Signed in as ' + name + '. To use ' + people[preferred][0] + ', sign out and choose their Google account.'
+        : 'Signed in as ' + name + '.';
     } catch {
       if (generation !== current || revision !== request) return;
       ready = false;
@@ -96,7 +105,13 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     signOut.hidden = !user;
     document.querySelectorAll('.feedback textarea').forEach(input => { input.value = ''; });
     render();
-    if (!user) return;
+    if (!user) {
+      if (attemptedCallback) {
+        status.textContent = 'Google sign-in could not finish. Choose your player and try again in this browser.';
+        history.replaceState(null, '', location.pathname);
+      }
+      return;
+    }
     status.textContent = 'Checking traveler access…';
     const { data, error } = await db.rpc('trip_emoji');
     if (generation !== current) return;
@@ -104,7 +119,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
       activeUser = null;
       status.textContent = error
         ? 'Could not check access. Reconnect or reload to try again.'
-        : 'This account does not have traveler access.';
+        : 'This Google account does not have traveler access. Sign out and choose your trip email.';
       return;
     }
     traveler = data;
@@ -227,19 +242,18 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   form.onsubmit = async event => {
     event.preventDefault();
     const button = form.querySelector('button');
+    preferred = form.elements.player.value;
+    localStorage.setItem(preferenceKey, preferred);
     button.disabled = true;
-    status.textContent = 'Requesting a sign-in link…';
+    status.textContent = 'Opening Google sign-in…';
     try {
-      const { error } = await db.auth.signInWithOtp({
-        email: document.querySelector('#traveler-email').value.trim().toLowerCase(),
-        options: { emailRedirectTo: home }
+      const { error } = await db.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: home, queryParams: { prompt: 'select_account' } }
       });
-      status.textContent = error
-        ? 'A link could not be sent. Check your traveler email and try again shortly.'
-        : 'Check your email and open the sign-in link in this browser.';
+      if (error) throw error;
     } catch {
-      status.textContent = 'Could not reach the sign-in service. Check your connection.';
-    } finally {
+      status.textContent = 'Google sign-in could not start. Check your connection and try again.';
       button.disabled = false;
     }
   };
@@ -250,10 +264,6 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   db.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => void connect(session), 0);
   });
-  if (new URL(location.href).searchParams.has('error_code') || location.hash.includes('error_code=')) {
-    status.textContent = 'This sign-in link could not be used. Request a new link.';
-    history.replaceState(null, '', location.pathname);
-  }
   window.addEventListener('online', () => {
     render();
     if (traveler) void refresh();
