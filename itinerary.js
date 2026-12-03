@@ -2,7 +2,7 @@ const days = [
   ['Transit','Depart San Antonio',
     ['8:00 AM–1:30 PM','Breakfast, packing, and relaxation'],
     ['1:30–2:45 PM','Final preparations'],
-    ['2:45 PM','Head to SAT, traffic permitting','transport'],
+    ['2:45 PM','Leave home for SAT, traffic permitting','transport'],
     ['3:30 PM','Arrive at San Antonio International Airport'],
     ['5:00 PM','Alaska Airlines AS494 · San Antonio (SAT) to Seattle',null],
     ['7:40 PM Pacific','Arrive in Seattle'],
@@ -152,27 +152,9 @@ const make = (tag, value, className) => {
 };
 const read=k=>localStorage.getItem(k);const write=(k,v)=>localStorage.setItem(k,v);const schedule = document.querySelector('#schedule');
 const dates = document.querySelector('#dates');
-function activityRow(item, key) {
-  const row = document.createElement('div');
-  row.className = 'activity-row';
-  const title = document.createElement('p');
-  title.textContent = item;
-  const button = document.createElement('button');
-  button.className = 'activity-toggle';
-  button.type = 'button';
-  button.setAttribute('aria-label', 'Complete ' + item);
-  function show(completed) {
-    button.setAttribute('aria-pressed', String(completed));
-    button.textContent = completed ? '✓ Done' : 'Mark done';
-  }
-  show(read(key) === '1');
-  button.onclick = () => {
-    const completed = button.getAttribute('aria-pressed') !== 'true';
-    write(key, completed ? '1' : '0');
-    show(completed);
-    tick();
-  };
-  row.append(title, button);
+function activityRow(item) {
+  const row = make('div', null, 'activity-row');
+  row.append(make('p', item));
   return row;
 }
 const numberDay = index => String(index + 8).padStart(2, '0');
@@ -265,8 +247,7 @@ days.forEach(([region, title, ...items], dayIndex) => {
     const post = document.createElement('div');
     post.className = 'activity-post';
     if (time || status) post.append(activityHeading(time, item, status));
-    const doneKey = previous === undefined ? 'done-' + key : 'done' + day + previous;
-    const row = activityRow(item, doneKey);
+    const row = activityRow(item);
     if (item.startsWith('Alaska Airlines AS494')) {
       row.querySelector('p').replaceChildren(externalLink(item, 'https://www.alaskaair.com/status/494/2026-12-08'));
     }
@@ -341,7 +322,7 @@ for (const [dates, name, detail, policy] of hotels) {
 }
 document.querySelector('#reservations').innerHTML = reservations.map(([dates, name, detail, url]) =>
   `<article><small>${dates}</small><h3>${name}</h3><p>${detail}</p>${url ? `<a href="${url}" target="_blank" rel="noopener">Festival website</a>` : ''}</article>`).join('');
-const clock=document.querySelector('#clock'),next=document.querySelector('#next');let today='';function tick(){const now=new Date();const start=new Date('2026-12-08T00:00:00-06:00');const end=new Date('2026-12-23T00:00:00-06:00');const remaining=Math.ceil((start-now)/86400000);document.querySelector('#countdown').textContent=now<start?remaining+' '+(remaining===1?'day':'days')+' to departure':now<end?'Trip underway':'Dec 8–22, 2026';clock.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);today=date.startsWith('2026-12-')?date.slice(-2):'';document.querySelectorAll('#schedule article').forEach(a=>a.classList.toggle('today',a.id==='day'+today));for(const dateLink of dates.children){if(dateLink.dataset.day===today)dateLink.setAttribute('aria-current','date');else dateLink.removeAttribute('aria-current');}const events=[['2026-12-12T19:00:00+07:00','Hikiniku to Come'],['2026-12-22T12:45:00+07:00','Return flight']];const e=events.find(([t])=>new Date(t)>now);if(e){let m=Math.floor((new Date(e[0])-now)/60000);next.textContent=`Next timed event: ${e[1]} · ${Math.floor(m/1440)}d ${Math.floor(m%1440/60)}h ${m%60}m`}else next.textContent='No upcoming timed events';const checks=[...document.querySelectorAll('#schedule .activity-toggle')];document.querySelector('#progress').textContent=`${checks.filter(button=>button.getAttribute('aria-pressed')==='true').length} / ${checks.length} activities completed`;}tick();setInterval(tick,1000);document.querySelector('#jump').onclick=()=>{if(document.querySelector('#day'+today))selectDay(today);document.querySelector('#days').scrollIntoView();};const jd=document.querySelector('#journalDay'),note=document.querySelector('#note'),photo=document.querySelector('#photo'),preview=document.querySelector('#preview'),saved=document.querySelector('#saved');days.forEach((_,index)=>jd.add(new Option('December '+numberDay(index),numberDay(index))));function load(){note.value=read('note'+jd.value)||'';const p=read('photo'+jd.value);preview.hidden=!p;if(p)preview.src=p;else preview.removeAttribute('src')}jd.onchange=load;note.oninput=()=>{write('note'+jd.value,note.value);saved.textContent='Saved on this device'};photo.onchange=()=>{const f=photo.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,900/im.width);c.width=im.width*scale;c.height=im.height*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{write('photo'+jd.value,c.toDataURL('image/jpeg',.65));load();saved.textContent='Photo saved on this device'}catch{saved.textContent='Storage full; photo not saved'}};im.src=r.result};r.readAsDataURL(f)};load();if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const clock=document.querySelector('#clock'),next=document.querySelector('#next');let today='';function tick(){const now=new Date();const start=new Date('2026-12-08T00:00:00-06:00');const end=new Date('2026-12-23T00:00:00-06:00');const remaining=Math.ceil((start-now)/86400000);document.querySelector('#countdown').textContent=now<start?remaining+' '+(remaining===1?'day':'days')+' to departure':now<end?'Trip underway':'Dec 8–22, 2026';clock.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);today=date.startsWith('2026-12-')?date.slice(-2):'';document.querySelectorAll('#schedule article').forEach(a=>a.classList.toggle('today',a.id==='day'+today));for(const dateLink of dates.children){if(dateLink.dataset.day===today)dateLink.setAttribute('aria-current','date');else dateLink.removeAttribute('aria-current');}const events=[['2026-12-12T19:00:00+07:00','Hikiniku to Come'],['2026-12-22T12:45:00+07:00','Return flight']];const e=events.find(([t])=>new Date(t)>now);if(e){let m=Math.floor((new Date(e[0])-now)/60000);next.textContent=`Next timed event: ${e[1]} · ${Math.floor(m/1440)}d ${Math.floor(m%1440/60)}h ${m%60}m`}else next.textContent='No upcoming timed events';}tick();setInterval(tick,1000);document.querySelector('#jump').onclick=()=>{if(document.querySelector('#day'+today))selectDay(today);document.querySelector('#days').scrollIntoView();};const jd=document.querySelector('#journalDay'),note=document.querySelector('#note'),photo=document.querySelector('#photo'),preview=document.querySelector('#preview'),saved=document.querySelector('#saved');days.forEach((_,index)=>jd.add(new Option('December '+numberDay(index),numberDay(index))));function load(){note.value=read('note'+jd.value)||'';const p=read('photo'+jd.value);preview.hidden=!p;if(p)preview.src=p;else preview.removeAttribute('src')}jd.onchange=load;note.oninput=()=>{write('note'+jd.value,note.value);saved.textContent='Saved on this device'};photo.onchange=()=>{const f=photo.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,900/im.width);c.width=im.width*scale;c.height=im.height*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{write('photo'+jd.value,c.toDataURL('image/jpeg',.65));load();saved.textContent='Photo saved on this device'}catch{saved.textContent='Storage full; photo not saved'}};im.src=r.result};r.readAsDataURL(f)};load();if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 
 

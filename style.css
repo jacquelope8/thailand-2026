@@ -89,8 +89,6 @@ main > .shell > section { margin-block: 1.25rem 2.5rem; }
 .activity-post { border-top: 1px solid var(--line); }
 .activity-row { display: flex; align-items: center; gap: .65rem; padding-top: .65rem; }
 .activity-row p { flex: 1; font-weight: 650; overflow-wrap: anywhere; }
-.activity-toggle { flex-shrink: 0; border-radius: 999px; font-size: .875rem; padding: .4rem .65rem; }
-.activity-toggle[aria-pressed="true"] { background: #214337; border-color: #527f64; color: #e0ffe4; }
 .location-photo { margin: .55rem 0; }
 .location-photo img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; background: #362540; }
 .location-photo img[hidden] { display: none; }

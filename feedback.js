@@ -296,7 +296,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
         if (!composer) continue;
         const card = el('div');
         card.className = 'activity-post';
-        card.append(activityRow(activity.title, 'done-shared-' + activity.id));
+        card.append(activityRow(activity.title));
         if (activity.note) card.append(el('p', activity.note));
         const remove = el('button', 'Remove activity');
         remove.className = 'activity-remove';
