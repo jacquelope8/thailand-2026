@@ -21,9 +21,12 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   const preferenceKey = 'thailand-preferred-traveler';
   let preferred = localStorage.getItem(preferenceKey);
   for (const option of form.elements.player) option.checked = option.value === preferred;
-  const panels = [];
+  const panels = new Set();
+  const composers = new Map();
+  const addedPosts = new Map();
   let votes = [];
   let comments = [];
+  let activities = [];
   let traveler = null;
   let activeUser = null;
   let channel;
@@ -48,6 +51,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   }
 
   function render() {
+    renderActivities();
     for (const update of panels) update();
   }
 
@@ -68,13 +72,15 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     const current = generation;
     const revision = ++request;
     try {
-      const [freshVotes, freshComments] = await Promise.all([
+      const [freshVotes, freshComments, freshActivities] = await Promise.all([
         readAll('trip_votes', ['item_id', 'traveler']),
-        readAll('trip_comments', ['created_at', 'id'])
+        readAll('trip_comments', ['created_at', 'id']),
+        readAll('trip_activities', ['created_at', 'id'])
       ]);
       if (generation !== current || revision !== request) return;
       votes = freshVotes;
       comments = freshComments;
+      activities = freshActivities;
       ready = true;
       const name = people[traveler][0];
       status.textContent = preferred && preferred !== traveler && Object.hasOwn(people, preferred)
@@ -99,6 +105,11 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     }
     votes = [];
     comments = [];
+    activities = [];
+    for (const {input, message} of composers.values()) {
+      input.value = '';
+      message.textContent = '';
+    }
     traveler = null;
     ready = false;
     form.hidden = Boolean(user);
@@ -126,6 +137,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     channel = db.channel('thailand-trip-feedback-' + current)
       .on('postgres_changes', {event: '*', schema: 'public', table: 'trip_votes'}, refresh)
       .on('postgres_changes', {event: '*', schema: 'public', table: 'trip_comments'}, refresh)
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'trip_activities'}, refresh)
       .subscribe(state => { if (state === 'SUBSCRIBED') void refresh(); });
     await refresh();
   }
@@ -221,9 +233,98 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
         list.append(line);
       }
     }
-    panels.push(update);
+    panels.add(update);
     update();
+    return () => panels.delete(update);
   }
+
+  function renderActivities() {
+    const visible = new Set(activities.filter(activity => activity.title).map(activity => activity.id));
+    for (const [id, post] of addedPosts) {
+      if (!visible.has(id)) {
+        post.dispose();
+        post.card.remove();
+        addedPosts.delete(id);
+      }
+    }
+
+    const enabled = Boolean(traveler && ready && navigator.onLine);
+    for (const composer of composers.values()) {
+      composer.input.disabled = composer.add.disabled = !enabled || composer.busy;
+      composer.hint.textContent = !traveler ? 'Sign in to add a shared activity.'
+        : !navigator.onLine ? 'Reconnect to add an activity.' : '';
+      composer.hint.hidden = !composer.hint.textContent;
+    }
+
+    for (const activity of activities) {
+      if (!activity.title) continue;
+      if (!addedPosts.has(activity.id)) {
+        const composer = composers.get(activity.day);
+        if (!composer) continue;
+        const card = el('div');
+        card.className = 'activity-post';
+        card.append(activityRow(activity.title, 'done-shared-' + activity.id));
+        const remove = el('button', 'Remove activity');
+        remove.className = 'activity-remove';
+        remove.hidden = activity.traveler !== traveler;
+        remove.onclick = async () => {
+          remove.disabled = true;
+          const { error } = await db.from('trip_activities').update({ title: '' }).eq('id', activity.id);
+          if (error) composer.message.textContent = 'Could not remove the activity. Try again.';
+          await refresh();
+        };
+        card.append(remove);
+        composer.form.before(card);
+        const dispose = mount(card, 'activity-' + activity.id);
+        addedPosts.set(activity.id, {card, remove, dispose});
+      }
+      addedPosts.get(activity.id).remove.disabled = !enabled;
+    }
+  }
+
+  for (const card of document.querySelectorAll('.day-card')) {
+    const day = Number(card.dataset.day);
+    const form = el('form');
+    form.className = 'activity-composer';
+    const input = el('input');
+    input.type = 'text';
+    input.placeholder = 'Add an activity…';
+    input.maxLength = 160;
+    input.required = true;
+    input.setAttribute('aria-label', 'Add an activity for December ' + day);
+    const add = el('button', 'Add');
+    add.type = 'submit';
+    const hint = el('small');
+    const message = el('small');
+    message.setAttribute('role', 'status');
+    const composer = {form, input, add, hint, message, busy: false};
+    form.append(input, add, hint, message);
+    card.append(form);
+    composers.set(day, composer);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const title = input.value.trim();
+      if (!title || !traveler || !ready || composer.busy || !navigator.onLine) return;
+      const current = generation;
+      composer.busy = true;
+      message.textContent = '';
+      renderActivities();
+      try {
+        const { error } = await db.from('trip_activities').insert({day, traveler, title});
+        if (error) throw error;
+        if (generation === current) {
+          input.value = '';
+          await refresh();
+        }
+      } catch {
+        if (generation === current) message.textContent = 'Could not add the activity. Try again.';
+      } finally {
+        composer.busy = false;
+        renderActivities();
+      }
+    };
+  }
+  renderActivities();
 
   for (const slot of document.querySelectorAll('.feedback-slot')) {
     mount(slot, canonical(slot.dataset.item, slot.dataset.fallback));
