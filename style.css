@@ -130,3 +130,22 @@ footer a { float: right; }
   footer a { float: none; display: block; margin-top: .5rem; }
 }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
+.back-to-top {
+  position: fixed;
+  z-index: 4;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #251723;
+  font-size: .875rem;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 0 4px 18px #0007;
+}
+.back-to-top[hidden] { display: none; }
