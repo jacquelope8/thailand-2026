@@ -250,3 +250,39 @@ footer a { float: right; }
 .day-body .lotus-day-link, .lotus-section .text-link { color: #add7b7; }
 .activity-composer dialog input { background: var(--bg); border-color: #6e577a; }
 .day-comments textarea { background: var(--bg); }
+
+.traveler-access { flex-basis: 100%; color: var(--muted); font-size: .875rem; }
+.traveler-access summary { width: fit-content; cursor: pointer; color: var(--gold); }
+.traveler-access form { margin: .5rem 0; }
+.traveler-access button { padding: .33rem .65rem; }
+.traveler-access #profile-status { margin-bottom: 0; }
+.route-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0,1fr); align-items: center; gap: 1rem; }
+.route-grid img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; }
+.route-stops { margin: 0; padding: 0; list-style: none; }
+.route-stops li { border-inline-start: 3px solid var(--gold); padding-inline-start: .75rem; margin-bottom: .85rem; }
+.route-stops li:nth-child(2), .route-stops li:nth-child(3) { border-color: #e4baff; }
+.route-stops a { display: inline-grid; text-decoration: none; }
+.route-stops strong { font-size: clamp(1rem, 3vw, 1.4rem); }
+.route-stops span { color: var(--gold); font-weight: 700; }
+.route-stops li:nth-child(2) span, .route-stops li:nth-child(3) span { color: #e4baff; }
+.route-stops small { display: block; }
+#schedule .activity-row p, #schedule .activity-time strong, #schedule .day-meta,
+#schedule .day-body h3, #schedule .schedule-option { font-weight: 400; }
+@media (min-width: 651px) {
+  .day-cover { position: relative; top: auto; aspect-ratio: auto; align-self: stretch; }
+  .day-cover img { object-position: center; }
+}
+.postcard { margin: .5rem 0; border-radius: 12px; overflow: hidden; background: var(--bg); }
+.postcard img { display: block; width: 100%; max-height: 500px; object-fit: contain; }
+.postcard figcaption { padding: .8rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.postcard blockquote { margin: .6rem 0; font: italic clamp(1.15rem, 3vw, 1.6rem)/1.4 var(--head); }
+.postcard-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+.postcard-controls[hidden] { display: none; }
+@media (max-width: 420px) {
+  .route-grid { gap: .5rem; grid-template-columns: minmax(0,.65fr) minmax(0,1fr); }
+  .route-stops li { margin-bottom: .6rem; }
+}
+
+body:not(.traveler-signed-in) .feedback,
+body:not(.traveler-signed-in) .day-comments,
+body:not(.traveler-signed-in) .activity-composer { display: none; }

@@ -293,6 +293,9 @@ days.forEach(([region, title, ...items], dayIndex) => {
   schedule.append(article);
 });
 selectDay(activeDay);
+for (const routeLink of document.querySelectorAll('.route-stops a')) {
+  routeLink.addEventListener('click', () => selectDay(routeLink.hash.slice(4)));
+}
 window.addEventListener('hashchange', () => {
   const day = selectedFromHash();
   if (day) selectDay(day);
