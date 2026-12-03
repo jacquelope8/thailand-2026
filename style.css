@@ -184,3 +184,20 @@ footer a { float: right; }
 .activity-composer dialog h2 { font-size: 2.25rem; }
 .activity-composer dialog input { display: block; width: 100%; margin-bottom: .65rem; }
 .dialog-actions { display: flex; gap: .5rem; justify-content: flex-end; }
+
+.trip-sync { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; margin: 0 0 .65rem; }
+.transport-title { margin: 1.5rem 0 .75rem; }
+.transport-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1rem; }
+.transport-grid .tile { padding: 1.25rem; }
+.schedule-note { color: var(--muted); font-size: .925rem; margin-block: .5rem; }
+.schedule-option { display: flex; align-items: center; gap: .5rem; color: var(--gold); font-weight: 700; margin: 1rem 0 .5rem; }
+.schedule-option input { accent-color: var(--gold); }
+.day-comments { margin-top: 1.35rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.day-comments h4 { margin: 0; }
+.hotel-photo { display: block; margin-bottom: .75rem; }
+.hotel-photo img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; }
+.feedback .votes button { display: inline-flex; align-items: center; gap: .35rem; }
+.feedback .votes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.feedback .thumb-down { transform: rotate(180deg); }
+.feedback .reaction-like[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #251723; }
+.feedback .reaction-dislike[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #251723; }

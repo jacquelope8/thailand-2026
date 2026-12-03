@@ -9,6 +9,8 @@
   );
   const home = 'https://jacquelope8.github.io/thailand-2026/';
   const status = document.querySelector('#profile-status');
+  const refreshPlans = document.querySelector('#refresh-trip');
+  const syncStatus = document.querySelector('#sync-status');
   const form = document.querySelector('#sign-in');
   const signOut = document.querySelector('#sign-out');
   const people = {
@@ -51,6 +53,10 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   }
 
   function render() {
+    refreshPlans.disabled = !traveler || !navigator.onLine;
+    syncStatus.textContent = !traveler ? 'Sign in to sync activities and votes.'
+      : !navigator.onLine ? 'Reconnect to sync activities and votes.'
+        : ready ? 'Activities and votes are synced.' : 'Shared plans are waiting to sync.';
     renderActivities();
     for (const update of panels) update();
   }
@@ -93,6 +99,12 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     }
     render();
   }
+
+  refreshPlans.onclick = async () => {
+    refreshPlans.disabled = true;
+    syncStatus.textContent = 'Refreshing shared plans…';
+    await refresh();
+  };
 
   async function connect(session) {
     const user = session?.user.id || null;
@@ -144,16 +156,32 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     await refresh();
   }
 
-  function mount(slot, id, canVote = true) {
+
+  function reactionIcon(dislike) {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M7 10v12H3V10h4Zm0 0 5-8a3 3 0 0 1 3 3l-1 5h5a2 2 0 0 1 2 2l-1 8a2 2 0 0 1-2 2H7');
+    icon.append(path);
+    if (dislike) icon.classList.add('thumb-down');
+    return icon;
+  }
+
+  function mount(slot, id, canVote = true, isDay = false) {
     const box = el('div');
     box.className = 'feedback';
     const buttons = el('div');
     buttons.className = 'votes';
     const up = el('button');
     const down = el('button');
+    up.className = 'reaction-like';
+    down.className = 'reaction-dislike';
     up.setAttribute('aria-label', 'Thumbs up');
     down.setAttribute('aria-label', 'Thumbs down');
     const details = el('details');
+    details.open = isDay;
     const summary = el('summary');
     const list = el('div');
     const input = el('textarea');
@@ -209,9 +237,11 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
 
     function update() {
       const enabled = Boolean(traveler && ready && !busy && navigator.onLine);
-      for (const [button, value, icon] of [[up, 1, '👍'], [down, -1, '👎']]) {
+      for (const [button, value] of [[up, 1], [down, -1]]) {
         const who = votes.filter(row => row.item_id === id && row.vote === value);
-        button.textContent = icon + ' ' + who.length;
+        const icon = reactionIcon(value < 0);
+        icon.setAttribute('aria-hidden', 'true');
+        button.replaceChildren(icon, String(who.length));
         button.append(...who.filter(row => Object.hasOwn(people, row.traveler))
           .map(row => avatar(row.traveler)));
         button.setAttribute('aria-pressed', String(who.some(row => row.traveler === traveler)));
@@ -267,12 +297,13 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
         const card = el('div');
         card.className = 'activity-post';
         card.append(activityRow(activity.title, 'done-shared-' + activity.id));
+        if (activity.note) card.append(el('p', activity.note));
         const remove = el('button', 'Remove activity');
         remove.className = 'activity-remove';
         remove.hidden = activity.traveler !== traveler;
         remove.onclick = async () => {
           remove.disabled = true;
-          const { error } = await db.from('trip_activities').update({ title: '' }).eq('id', activity.id);
+          const { error } = await db.from('trip_activities').update({ title: '', note: '' }).eq('id', activity.id);
           if (error) composer.message.textContent = 'Could not remove the activity. Try again.';
           await refresh();
         };
@@ -301,7 +332,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     input.maxLength = 100;
     const note = el('input');
     note.type = 'text';
-    note.maxLength = 57;
+    note.maxLength = 140;
     note.placeholder = 'Time or note (optional)';
     note.setAttribute('aria-label', 'Time or note');
     const cancel = el('button', 'Cancel');
@@ -318,23 +349,23 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     const actions = el('div');
     actions.className = 'dialog-actions';
     actions.append(cancel, add);
-    form.append(el('h2', 'Add an activity'), input, note, actions, message);
+    form.append(el('h2', 'Add an activity'), el('p', 'December ' + day), input, note,
+      el('p', 'Shared with signed-in travelers.'), actions, message);
     dialog.append(form);
     container.append(open, hint, dialog);
-    card.querySelector('.day-body').append(container);
+    card.querySelector('.day-comments').before(container);
     composers.set(day, composer);
     form.onsubmit = async event => {
       event.preventDefault();
       const activityName = input.value.trim();
       const extra = note.value.trim();
-      const title = extra ? activityName + ' · ' + extra : activityName;
       if (!activityName || !traveler || !ready || composer.busy || !navigator.onLine) return;
       const current = generation;
       composer.busy = true;
       message.textContent = '';
       renderActivities();
       try {
-        const { error } = await db.from('trip_activities').insert({day, traveler, title});
+        const { error } = await db.from('trip_activities').insert({day, traveler, title: activityName, note: extra});
         if (error) throw error;
         if (generation === current) {
           form.reset();
@@ -353,6 +384,9 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
 
   for (const slot of document.querySelectorAll('.feedback-slot')) {
     mount(slot, canonical(slot.dataset.item, slot.dataset.fallback), slot.dataset.votable === 'true');
+  }
+  for (const section of document.querySelectorAll('[data-day-comments]')) {
+    mount(section, 'day-comments-' + section.dataset.dayComments, false, true);
   }
   for (const card of document.querySelectorAll('#hotels article,#guide article,#restaurants article')) {
     const title = card.querySelector('h3').textContent;
