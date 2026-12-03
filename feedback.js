@@ -43,7 +43,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   function avatar(emoji) {
     const img = el('img');
     const [name, animal] = people[emoji];
-    img.src = 'assets/' + animal + '.webp';
+    img.src = 'assets/carnival/mascots/' + animal + '.webp';
     img.alt = name;
     img.title = name;
     img.className = 'feedback-avatar';
@@ -106,7 +106,9 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     votes = [];
     comments = [];
     activities = [];
-    for (const {input, message} of composers.values()) {
+    for (const {input, note, message, dialog} of composers.values()) {
+      dialog.close();
+      note.value = '';
       input.value = '';
       message.textContent = '';
     }
@@ -142,7 +144,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     await refresh();
   }
 
-  function mount(slot, id) {
+  function mount(slot, id, canVote = true) {
     const box = el('div');
     box.className = 'feedback';
     const buttons = el('div');
@@ -163,7 +165,8 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
     result.setAttribute('role', 'status');
     details.append(summary, list, input, post);
     buttons.append(up, down);
-    box.append(buttons, details, result);
+    if (canVote) box.append(buttons);
+    box.append(details, result);
     slot.append(box);
     let busy = false;
 
@@ -250,7 +253,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
 
     const enabled = Boolean(traveler && ready && navigator.onLine);
     for (const composer of composers.values()) {
-      composer.input.disabled = composer.add.disabled = !enabled || composer.busy;
+      composer.open.disabled = composer.input.disabled = composer.note.disabled = composer.add.disabled = !enabled || composer.busy;
       composer.hint.textContent = !traveler ? 'Sign in to add a shared activity.'
         : !navigator.onLine ? 'Reconnect to add an activity.' : '';
       composer.hint.hidden = !composer.hint.textContent;
@@ -274,7 +277,7 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
           await refresh();
         };
         card.append(remove);
-        composer.form.before(card);
+        composer.container.before(card);
         const dispose = mount(card, 'activity-' + activity.id);
         addedPosts.set(activity.id, {card, remove, dispose});
       }
@@ -285,26 +288,47 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   for (const card of document.querySelectorAll('.day-card')) {
     const day = Number(card.dataset.day);
     const form = el('form');
-    form.className = 'activity-composer';
+    const container = el('div');
+    container.className = 'activity-composer';
+    const dialog = el('dialog');
+    dialog.setAttribute('aria-label', 'Add an activity for December ' + day);
+    const open = el('button', '＋ Add activity');
+    open.type = 'button';
+    open.onclick = () => { dialog.showModal(); input.focus(); };
     const input = el('input');
     input.type = 'text';
     input.placeholder = 'Add an activity…';
-    input.maxLength = 160;
+    input.maxLength = 100;
+    const note = el('input');
+    note.type = 'text';
+    note.maxLength = 57;
+    note.placeholder = 'Time or note (optional)';
+    note.setAttribute('aria-label', 'Time or note');
+    const cancel = el('button', 'Cancel');
+    cancel.type = 'button';
+    cancel.onclick = () => dialog.close();
     input.required = true;
     input.setAttribute('aria-label', 'Add an activity for December ' + day);
-    const add = el('button', 'Add');
+    const add = el('button', 'Save activity');
     add.type = 'submit';
     const hint = el('small');
     const message = el('small');
     message.setAttribute('role', 'status');
-    const composer = {form, input, add, hint, message, busy: false};
-    form.append(input, add, hint, message);
-    card.querySelector('.day-body').append(form);
+    const composer = {container, dialog, input, note, open, add, hint, message, busy: false};
+    const actions = el('div');
+    actions.className = 'dialog-actions';
+    actions.append(cancel, add);
+    form.append(el('h2', 'Add an activity'), input, note, actions, message);
+    dialog.append(form);
+    container.append(open, hint, dialog);
+    card.querySelector('.day-body').append(container);
     composers.set(day, composer);
     form.onsubmit = async event => {
       event.preventDefault();
-      const title = input.value.trim();
-      if (!title || !traveler || !ready || composer.busy || !navigator.onLine) return;
+      const activityName = input.value.trim();
+      const extra = note.value.trim();
+      const title = extra ? activityName + ' · ' + extra : activityName;
+      if (!activityName || !traveler || !ready || composer.busy || !navigator.onLine) return;
       const current = generation;
       composer.busy = true;
       message.textContent = '';
@@ -313,7 +337,8 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
         const { error } = await db.from('trip_activities').insert({day, traveler, title});
         if (error) throw error;
         if (generation === current) {
-          input.value = '';
+          form.reset();
+          dialog.close();
           await refresh();
         }
       } catch {
@@ -327,11 +352,11 @@ function canonical(n,f){return aliases.find(([r])=>r.test(n))?.[1]||f}
   renderActivities();
 
   for (const slot of document.querySelectorAll('.feedback-slot')) {
-    mount(slot, canonical(slot.dataset.item, slot.dataset.fallback));
+    mount(slot, canonical(slot.dataset.item, slot.dataset.fallback), slot.dataset.votable === 'true');
   }
   for (const card of document.querySelectorAll('#hotels article,#guide article,#restaurants article')) {
     const title = card.querySelector('h3').textContent;
-    mount(card, canonical(title, title));
+    mount(card, canonical(title, title), !card.closest('#hotels'));
   }
 
   if (!db) {

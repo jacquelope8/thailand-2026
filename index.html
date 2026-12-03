@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://lufenyxxmksqaocmppan.supabase.co wss://lufenyxxmksqaocmppan.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160e1b"><title>Electric Thai Carnival</title><link rel="stylesheet" href="style.css?v=12"></head><body id="page-top" tabindex="-1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://lufenyxxmksqaocmppan.supabase.co wss://lufenyxxmksqaocmppan.supabase.co; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160e1b"><title>Electric Thai Carnival</title><link rel="stylesheet" href="style.css?v=13"></head><body id="page-top" tabindex="-1">
 <header class="top">
   <div class="shell top-inner">
     <a class="brand" href="#home"><span aria-hidden="true">✦</span> Electric Thai Carnival</a>
     <nav aria-label="Trip navigation">
-      <a href="#days">Itinerary</a><a href="#stays">Stays</a><a href="#dining">Dining</a><a href="#memories">Journal</a>
+      <a href="#days">Itinerary</a><a href="#stays">Stays</a><a href="#bookings">Bookings</a><a href="#dining">Dining</a><a href="#memories">Journal</a>
     </nav>
   </div>
 </header>
@@ -19,11 +19,11 @@
 </section>
 <div class="shell">
 <section id="today" class="panel tripbar" aria-label="Travelers and local time">
-  <div class="crew">
-    <span><img src="assets/dragon.webp" alt=""> Jacque</span>
-    <span><img src="assets/lion.webp" alt=""> Dannon</span>
-    <span><img src="assets/tiger.webp" alt=""> Shane</span>
-  </div>
+  <ul class="crew" aria-label="Travelers">
+  <li><img src="assets/carnival/mascots/dragon.webp" alt="" width="64" height="64"><strong>Jacque</strong><span class="thai-name" lang="th">แจ็ก</span><span class="animal-name">Dragon <span lang="th">มังกร</span></span></li>
+  <li><img src="assets/carnival/mascots/lion.webp" alt="" width="64" height="64"><strong>Dannon</strong><span class="thai-name" lang="th">แดนนอน</span><span class="animal-name">Lion <span lang="th">สิงโต</span></span></li>
+  <li><img src="assets/carnival/mascots/tiger.webp" alt="" width="64" height="64"><strong>Shane</strong><span class="thai-name" lang="th">เชน</span><span class="animal-name">Tiger <span lang="th">เสือ</span></span></li>
+</ul>
   <div class="trip-time"><strong id="clock">Thailand local time</strong><p id="next"></p><p id="progress"></p></div>
   <button id="jump" type="button">Go to today</button>
 </section>
@@ -31,11 +31,17 @@
 <form id="sign-in">
 <fieldset class="traveler-picker"><legend>Choose your player</legend>
 <div class="profilebar">
-  <label><input type="radio" name="player" value="🦁" required><img class="feedback-avatar" src="assets/lion.webp" alt=""> Dannon</label>
-  <label><input type="radio" name="player" value="🐉"><img class="feedback-avatar" src="assets/dragon.webp" alt=""> Jacque</label>
-  <label><input type="radio" name="player" value="🐅"><img class="feedback-avatar" src="assets/tiger.webp" alt=""> Shane</label>
+  <label><input type="radio" name="player" value="🦁" required><img class="feedback-avatar" src="assets/carnival/mascots/lion.webp" alt=""> Dannon</label>
+  <label><input type="radio" name="player" value="🐉"><img class="feedback-avatar" src="assets/carnival/mascots/dragon.webp" alt=""> Jacque</label>
+  <label><input type="radio" name="player" value="🐅"><img class="feedback-avatar" src="assets/carnival/mascots/tiger.webp" alt=""> Shane</label>
 </div></fieldset>
 <button type="submit">Continue with Google</button></form>
 <button id="sign-out" type="button" hidden>Sign out</button>
-<p id="profile-status" role="status">Sign in to share reactions and comments.</p></section><section id="days"><h2>Daily itinerary</h2><p><small>Planned activities are suggestions unless marked reserved. All times in Thailand unless stated.</small></p><div id="dates" class="dates" role="navigation" aria-label="Jump to an itinerary date"></div><div id="schedule"></div></section><section id="stays"><h2>Where we’re staying</h2><div id="hotels"></div></section><section id="temples"><h2>Temple field guide</h2><div id="guide"></div><p>Cover shoulders and knees; remove shoes where required. Verify access before departure.</p></section><section id="dining"><h2>Dining plans</h2><div id="restaurants"></div><p>Other meals remain open; photos will be added as venues are selected.</p></section><section id="memories" class="panel"><h2>Travel journal</h2><p>Private to this browser. Not synced across travelers.</p><select id="journalDay"></select><textarea id="note" placeholder="Today's memories…"></textarea><p><input type="file" id="photo" accept="image/*"></p><img id="preview" alt="Saved memory photo" hidden><p id="saved"></p></section></div></main><footer><div class="shell">Electric Thai Carnival · December 2026 <a href="#page-top">Back to top</a></div></footer>
-<a class="back-to-top" id="back-to-top" href="#page-top" hidden><span aria-hidden="true">↑</span> Back to top</a><script defer src="itinerary.js?v=12"></script><script defer src="assets/supabase-2.95.3.js"></script><script defer src="feedback.js?v=11"></script></body></html>
+<p id="profile-status" role="status">Sign in to share reactions and comments.</p></section><section id="days"><h2>Daily itinerary</h2><p class="muted">Activity times are local to the destination. Flight times are local to each airport.</p><details class="status-legend"><summary>Status legend</summary><dl>
+  <dt>✅ BOOKED</dt><dd>Confirmed flights, hotels, or reservations</dd>
+  <dt>⭐ MUST-DO</dt><dd>Priority activity that may still need booking</dd>
+  <dt>📍 PLANNED</dt><dd>Suggested activity with flexible timing</dd>
+  <dt>○ OPTIONAL</dt><dd>Can skip or change</dd>
+  <dt>🚗 TRANSPORT</dt><dd>Recommended transportation</dd>
+</dl></details><div id="dates" class="dates" role="navigation" aria-label="Jump to an itinerary date"></div><div id="schedule" aria-live="polite"></div></section><section id="stays"><h2>Where we’re staying</h2><p class="muted">Standard hotel times shown in Thailand local time.</p><div id="hotels"></div></section><section id="bookings"><h2>Bookings &amp; transfers</h2><div id="reservations"></div></section><section id="temples"><h2>Temple field guide</h2><div id="guide"></div><p>Cover shoulders and knees; remove shoes where required. Verify access before departure.</p></section><section id="dining"><h2>Dining plans</h2><div id="restaurants"></div><p>Other meals remain open; photos will be added as venues are selected.</p></section><section id="memories" class="panel"><h2>Travel journal</h2><p>Private to this browser. Not synced across travelers.</p><select id="journalDay"></select><textarea id="note" placeholder="Today's memories…"></textarea><p><input type="file" id="photo" accept="image/*"></p><img id="preview" alt="Saved memory photo" hidden><p id="saved"></p></section></div></main><footer><div class="shell">Electric Thai Carnival · December 2026 <a href="#page-top">Back to top</a></div></footer>
+<a class="back-to-top" id="back-to-top" href="#page-top" hidden><span aria-hidden="true">↑</span> Back to top</a><script defer src="itinerary.js?v=13"></script><script defer src="assets/supabase-2.95.3.js"></script><script defer src="feedback.js?v=13"></script></body></html>

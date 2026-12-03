@@ -149,3 +149,38 @@ footer a { float: right; }
   box-shadow: 0 4px 18px #0007;
 }
 .back-to-top[hidden] { display: none; }
+
+/* Detailed trip view */
+.day-card[hidden] { display: none; }
+#reservations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1rem; }
+#reservations article { padding: 1.25rem; }
+#reservations h3 { margin-top: .4rem; }
+.crew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; width: 100%; padding: 0; margin: 0; list-style: none; }
+.crew li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem; background: #35223a; border-radius: 15px; padding: .65rem .25rem; }
+.crew img { width: clamp(48px, 12vw, 64px); height: auto; aspect-ratio: 1; border-radius: 12px; background: #fff7ee; margin-bottom: .2rem; }
+.crew .thai-name, .crew .animal-name, .crew [lang="th"] { display: inline; padding: 0; background: transparent; border-radius: 0; }
+.crew .thai-name { color: var(--gold); }
+.crew .animal-name, .muted { color: var(--muted); }
+.crew .animal-name { font-size: .875rem; }
+.status-legend { margin-bottom: .75rem; color: var(--muted); }
+.status-legend summary { cursor: pointer; color: var(--gold); font-weight: 650; }
+.status-legend dl, .hotel-times { display: grid; grid-template-columns: auto 1fr; gap: .35rem .75rem; }
+.status-legend dt, .hotel-times dd { font-weight: 700; }
+.status-legend dd, .hotel-times dd { margin: 0; }
+.hotel-times dt { color: var(--muted); }
+.date[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #362339; }
+.date[aria-pressed="true"] strong { color: #261624; }
+.day-cover { align-items: start; }
+.day-cover img { object-position: center top; }
+.day-meta, .activity-time { color: var(--pink); font-size: .9rem; font-weight: 700; }
+.activity-time { display: flex; gap: .4rem .6rem; align-items: center; flex-wrap: wrap; color: var(--gold); padding-top: .65rem; }
+.activity-status { color: var(--text); border: 1px solid #604a68; border-radius: 10px; padding: .12rem .45rem; }
+.activity-time + .activity-row { padding-top: .15rem; }
+.activity-composer dialog {
+  width: min(440px, calc(100% - 32px)); border: 1px solid #604a68; border-radius: 16px;
+  padding: 1.25rem; background: var(--panel); color: var(--text);
+}
+.activity-composer dialog::backdrop { background: #100913c0; }
+.activity-composer dialog h2 { font-size: 2.25rem; }
+.activity-composer dialog input { display: block; width: 100%; margin-bottom: .65rem; }
+.dialog-actions { display: flex; gap: .5rem; justify-content: flex-end; }
